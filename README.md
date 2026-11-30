@@ -48,6 +48,8 @@ let members = try [Member].decode(fromJSON: data, atPath: "data.items")
 | `@LYLossyArray` | Per-element decoding | Bad elements are dropped; `[]` when missing, null or not an array | Each element still follows its own Decodable contract |
 | `@LYFlexibleDate` | Second/millisecond timestamps, numeric strings, `yyyy-MM-dd`, `T` or space separator, with or without a zone, any number of fraction digits | Unix epoch | Invalid calendar dates, hour 24 and bad offsets fall back |
 | `@LYLossyDictionary` | Per-entry decoding; raw JSON keys are converted to `Key` (`LosslessStringConvertible`) | Bad keys and values are dropped; `[:]` when missing, null or not an object | Each value still follows its own Decodable contract |
+| `@LYRequired` | Strict | Required key, original value type | Uses the configured coding strategies |
+| `@LYOptional` | Strict | Missing or null becomes nil | Rejects wrong types and omits nil keys when encoding |
 | `@LYLossyOptional` | Mistyped values | `nil` (missing and null are plain nil and not reported) | — ; encoding omits the key when nil |
 | `LYUnknownCaseDecodable` | New raw values | `unknownCase` | Wrong raw type, null, missing |
 

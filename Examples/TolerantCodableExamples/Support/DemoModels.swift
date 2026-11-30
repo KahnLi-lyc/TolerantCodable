@@ -12,7 +12,7 @@ enum ProductStatus: String, Codable, CaseIterable, Sendable, LYUnknownCaseDecoda
 
 /// 覆盖全部包装器的商品模型；未包装的 id 仍然严格。
 struct Product: Codable, Sendable, Identifiable {
-    let id: String
+    @LYRequired private(set) var id: String
     @LYDefaultString var title: String
     @LYDefaultDouble var price: Double
     @LYDefaultFalse var onSale: Bool

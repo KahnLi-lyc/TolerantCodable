@@ -48,6 +48,8 @@ let members = try [Member].decode(fromJSON: data, atPath: "data.items")
 | `@LYLossyArray` | 逐个元素解码 | 坏元素丢弃；缺失、null、非数组时为 `[]` | 元素自身仍按其 Decodable 契约解码 |
 | `@LYFlexibleDate` | 秒或毫秒时间戳、数字字符串、`yyyy-MM-dd`、`T` 或空格分隔、带或不带时区、任意位小数秒 | Unix epoch | 2 月 30 日、24 时、非法时区偏移一律回退 |
 | `@LYLossyDictionary` | 逐条解码，键按 JSON 原文转换为 `Key`（`LosslessStringConvertible`） | 坏键、坏值丢弃；缺失、null、非对象时为 `[:]` | 值自身仍按其 Decodable 契约解码 |
+| `@LYRequired` | 严格 | 键必填，按原值类型解码 | 保留配置的编解码策略 |
+| `@LYOptional` | 严格 | 缺失或 null 为 nil | 错类型抛错，编码时省略 nil 键 |
 | `@LYLossyOptional` | 类型不符的值 | `nil`（缺失与 null 本就是 nil，不记诊断） | 无；编码时 nil 省略该键 |
 | `LYUnknownCaseDecodable` | 新增的枚举原始值 | `unknownCase` | 原始值类型错误、null、缺失 |
 
