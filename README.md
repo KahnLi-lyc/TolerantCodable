@@ -89,19 +89,26 @@ let page = try coder.decode(Page.self, from: data, context: .init(endpoint: "/me
 
 ## Strict ISO 8601 dates
 
-Use `LYISO8601Date.parse(_:)` to convert a timestamp string, or opt into the same format for `Date` fields with a Foundation decoding strategy:
+Use `LYISO8601Date.parse(_:)` and `format(_:)` to convert between a date and text. For model fields, configure the matching Foundation strategies.
 
 ```swift
 let date = try LYISO8601Date.parse("2024-02-29T05:30:00.125+05:30")
+let text = try LYISO8601Date.format(date) // 2024-02-29T00:00:00.125Z
 
 let coder = LYJSONCoder(configuration: .init(makeDecoder: {
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = LYISO8601Date.decodingStrategy
     return decoder
+}, makeEncoder: {
+    let encoder = JSONEncoder()
+    encoder.dateEncodingStrategy = LYISO8601Date.encodingStrategy
+    return encoder
 }))
 ```
 
 The format requires `T` and an explicit time zone (`Z`, `±HH:mm`, or `±HHmm`). Fractional seconds are optional. The parser takes up to nine fractional digits before converting to `Date`. Invalid text throws `DecodingError.dataCorrupted`, with the field path when used as a decoding strategy. Required fields keep Foundation's missing, null, and type errors.
+
+Encoding writes UTC with exactly three fractional digits. Dates are rounded to the nearest millisecond, with halfway values rounded away from the Unix epoch. Nonfinite dates and values that round outside years 0001–9999 throw `EncodingError.invalidValue`. The encoding strategy includes the field path.
 
 ## Conversion helpers
 

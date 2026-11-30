@@ -97,19 +97,26 @@ func testMemberListContract() throws {
 
 ## 严格 ISO 8601 日期
 
-用 `LYISO8601Date.parse(_:)` 转换时间文本，或给解码器配置同样的日期格式。
+用 `LYISO8601Date.parse(_:)` 和 `format(_:)` 在日期与文本之间转换，也可以为模型字段配置配套的 Foundation 策略。
 
 ```swift
 let date = try LYISO8601Date.parse("2024-02-29T05:30:00.125+05:30")
+let text = try LYISO8601Date.format(date) // 2024-02-29T00:00:00.125Z
 
 let coder = LYJSONCoder(configuration: .init(makeDecoder: {
     let decoder = JSONDecoder()
     decoder.dateDecodingStrategy = LYISO8601Date.decodingStrategy
     return decoder
+}, makeEncoder: {
+    let encoder = JSONEncoder()
+    encoder.dateEncodingStrategy = LYISO8601Date.encodingStrategy
+    return encoder
 }))
 ```
 
 格式要求使用 `T` 分隔日期和时间，并提供 `Z`、`±HH:mm` 或 `±HHmm` 时区。小数秒可省略，转换为 `Date` 前最多取九位。非法文本抛出 `DecodingError.dataCorrupted`，作为解码策略时附带字段路径。必填字段缺失、为 null 或类型有误时，遵循 Foundation 的抛错语义。
+
+编码统一输出 UTC 和三位毫秒，舍入到最近的毫秒，恰好半毫秒时向远离 Unix epoch 的方向取整。非有限日期或舍入后超出 0001–9999 年时抛出 `EncodingError.invalidValue`。通过编码策略使用时，错误附带字段路径。
 
 ## 转换工具
 

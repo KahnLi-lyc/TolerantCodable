@@ -85,7 +85,8 @@ struct ConversionExample: View {
         return samples.map { sample in
             do {
                 let date = try LYISO8601Date.parse(sample)
-                return "\(sample)\n\(date.timeIntervalSince1970) 秒（Unix 时间戳）"
+                let utcText = try LYISO8601Date.format(date)
+                return "\(sample)\n\(utcText)"
             } catch {
                 return "\(sample)\n\(describe(error))"
             }

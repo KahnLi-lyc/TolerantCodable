@@ -1,11 +1,25 @@
 import Foundation
 
-/// 带显式时区的 ISO 8601 日期时间解析。
+/// 带显式时区的 ISO 8601 日期时间编解码。
 public enum LYISO8601Date {
     /// 接受以 T 分隔的日期时间、可选小数秒以及 Z、±HH:mm 或 ±HHmm 时区。
     /// 无效文本抛出 DecodingError.dataCorrupted。
     public static func parse(_ text: String) throws -> Date {
         try parse(text, codingPath: [])
+    }
+
+    /// 输出 UTC 日期时间和固定三位毫秒。半毫秒向远离 Unix epoch 的方向舍入。
+    public static func format(_ date: Date) throws -> String {
+        try format(date, codingPath: [])
+    }
+
+    /// 将 Date 字段编码为 UTC ISO 8601 文本。非法日期的错误携带字段路径。
+    public static var encodingStrategy: JSONEncoder.DateEncodingStrategy {
+        .custom { date, encoder in
+            let text = try format(date, codingPath: encoder.codingPath)
+            var container = encoder.singleValueContainer()
+            try container.encode(text)
+        }
     }
 
     /// 为 Date 字段启用同一格式。必填、可选及类型检查沿用 Foundation 的容器语义。
@@ -34,6 +48,44 @@ public enum LYISO8601Date {
         calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
         return calendar
     }()
+
+    private static let utcSecondRange: Range<TimeInterval>? = {
+        guard let start = utcCalendar.date(from: DateComponents(year: 1, month: 1, day: 1)),
+              let end = utcCalendar.date(from: DateComponents(year: 10000, month: 1, day: 1))
+        else { return nil }
+        return start.timeIntervalSinceReferenceDate ..< end.timeIntervalSinceReferenceDate
+    }()
+
+    private static func format(_ date: Date, codingPath: [any CodingKey]) throws -> String {
+        let seconds = date.timeIntervalSinceReferenceDate
+        guard seconds.isFinite else { throw invalidDate(date, codingPath: codingPath) }
+
+        // 先分离小数秒，避免平移到 Unix epoch 或乘整个时间戳时丢失 Date 的精度。
+        let wholeSecond = seconds.rounded(.towardZero)
+        let milliseconds = (seconds - wholeSecond) * 1000
+        let lower = milliseconds.rounded(.down)
+        let roundedMilliseconds: Int
+        if milliseconds == lower + 0.5 {
+            let beforeUnixEpoch = seconds < -Date.timeIntervalBetween1970AndReferenceDate
+            roundedMilliseconds = Int(beforeUnixEpoch ? lower : lower + 1)
+        } else {
+            roundedMilliseconds = Int(milliseconds.rounded())
+        }
+        let remainder = (roundedMilliseconds + 1000) % 1000
+        let utcSecond = wholeSecond + Double((roundedMilliseconds - remainder) / 1000)
+        guard let utcSecondRange, utcSecondRange.contains(utcSecond) else { throw invalidDate(date, codingPath: codingPath) }
+
+        let parts = utcCalendar.dateComponents([.year, .month, .day, .hour, .minute, .second],
+                                               from: Date(timeIntervalSinceReferenceDate: utcSecond))
+        guard let year = parts.year, let month = parts.month, let day = parts.day,
+              let hour = parts.hour, let minute = parts.minute, let second = parts.second
+        else { throw invalidDate(date, codingPath: codingPath) }
+        return String(format: "%04d-%02d-%02dT%02d:%02d:%02d.%03dZ", year, month, day, hour, minute, second, remainder)
+    }
+
+    private static func invalidDate(_ date: Date, codingPath: [any CodingKey]) -> EncodingError {
+        .invalidValue(date, .init(codingPath: codingPath, debugDescription: "Date must be finite and within ISO 8601 years 0001 through 9999"))
+    }
 
     /// 直接用正则分量计算时间：校验 Gregorian 日历分量，阻止 2 月 30 日被规范化为 3 月，不依赖 DateFormatter。
     static func parseComponents(_ text: String) -> (date: Date, canonical: Bool)? {
