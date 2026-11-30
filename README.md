@@ -118,6 +118,7 @@ Every helper throws on failure. None of them return `nil`. Errors carry type nam
 |---|---|
 | `T.decode(fromJSON: Data/String, atPath:)` | Paths such as `"data.items"` or `"data.items.0.name"` are resolved in a single pass, without an `Any` round trip |
 | `T.decode(fromJSONObject: [String: Any] / [Any])` | Validates the Foundation object first |
+| `T.decode(fromJSONObject: value, options: .fragmentsAllowed)` | Also accepts a Foundation string, number, boolean, or `NSNull`. Use `fromJSON:` to read JSON text. |
 | `T.decode(fromAny: Any?)` | Payloads of unknown shape (sockets, push, bridges): Data / String / dictionary / array / LYJSONValue |
 | `value.jsonData()` / `jsonString(prettyPrinted:)` / `jsonObject()` | Encode to Data, text or Foundation objects |
 | `value.jsonDictionary()` / `jsonArray()` / `jsonValue()` | Encode to `[String: Any]`, `[Any]` or `LYJSONValue`; throws when the root kind differs |

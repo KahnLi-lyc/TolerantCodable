@@ -6,6 +6,7 @@
 
 - `LYISO8601Date.parse(_:)` 和 `LYISO8601Date.decodingStrategy` 支持带显式时区和可选小数秒的严格 ISO 8601 日期解析。
 - `LYISO8601Date.format(_:)` 和 `LYISO8601Date.encodingStrategy` 将日期编码为 UTC 和固定三位毫秒的 ISO 8601 文本。
+- `Decodable.decode(fromJSONObject:options:)` 支持通过 `.fragmentsAllowed` 显式解码顶层 JSON 标量和 `NSNull`。
 - `LYJSONPath` 为按路径解码和 JSON 树查询提供明确的对象键与数组下标，支持含点号和空字符串的对象键。
 
 ## 0.2.0 (2026-11-04)

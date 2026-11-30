@@ -128,6 +128,7 @@ let coder = LYJSONCoder(configuration: .init(makeDecoder: {
 |---|---|
 | `T.decode(fromJSON: Data/String, atPath:)` | 解码；`atPath` 例如 `"data.items"`、`"data.items.0.name"`，单次解析，不经过 Any 中转 |
 | `T.decode(fromJSONObject: [String: Any] / [Any])` | 先校验对象合法，再解码 |
+| `T.decode(fromJSONObject: value, options: .fragmentsAllowed)` | 也接受 Foundation 字符串、数字、布尔值或 `NSNull`。JSON 文本使用 `fromJSON:` 入口。 |
 | `T.decode(fromAny: Any?)` | 形态不确定的载荷（Socket、推送、桥接回调）：Data / String / 字典 / 数组 / LYJSONValue |
 | `value.jsonData()` / `jsonString(prettyPrinted:)` / `jsonObject()` | 编码为 Data、文本或 Foundation 对象 |
 | `value.jsonDictionary()` / `jsonArray()` / `jsonValue()` | 编码为 `[String: Any]`、`[Any]` 或 `LYJSONValue`；顶层种类不符时抛错 |

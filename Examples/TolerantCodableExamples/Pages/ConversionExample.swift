@@ -42,6 +42,9 @@ struct ConversionExample: View {
             Section("严格 ISO 8601 日期") {
                 CodeBlock(text: strictDates())
             }
+            Section("JSON 字符串值往返") {
+                CodeBlock(text: scalarRoundTrip())
+            }
         }
         .navigationTitle("Socket 载荷与互转")
         .navigationBarTitleDisplayMode(.inline)
@@ -91,5 +94,14 @@ struct ConversionExample: View {
                 return "\(sample)\n\(describe(error))"
             }
         }.joined(separator: "\n\n")
+    }
+
+    private func scalarRoundTrip() -> String {
+        do {
+            let object = try "你好 👋".jsonObject()
+            return try String.decode(fromJSONObject: object, options: .fragmentsAllowed)
+        } catch {
+            return describe(error)
+        }
     }
 }

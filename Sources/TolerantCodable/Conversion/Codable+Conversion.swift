@@ -50,7 +50,20 @@ public extension Decodable {
         coder: LYJSONCoder = LYJSONCoder(),
         context: LYCodingContext = .init()
     ) throws -> Self {
-        try decode(fromJSON: LYJSONSerialization.data(from: object), atPath: path, coder: coder, context: context)
+        try decode(fromJSONObject: object, options: [], atPath: path, coder: coder, context: context)
+    }
+
+    /// 使用 Foundation 序列化选项解码 JSON 对象。传入 .fragmentsAllowed 可接受顶层标量或 NSNull。
+    /// Foundation 字符串作为 JSON 字符串值编码。JSON 文本使用 fromJSON 入口。
+    static func decode(
+        fromJSONObject object: Any,
+        options: JSONSerialization.WritingOptions,
+        atPath path: String = "",
+        coder: LYJSONCoder = LYJSONCoder(),
+        context: LYCodingContext = .init()
+    ) throws -> Self {
+        let data = try LYJSONSerialization.data(from: object, options: options)
+        return try decode(fromJSON: data, atPath: path, coder: coder, context: context)
     }
 
     /// 从形态不确定的载荷解码（Data / String / 字典 / 数组 / LYJSONValue），适合 Socket 等回调参数；

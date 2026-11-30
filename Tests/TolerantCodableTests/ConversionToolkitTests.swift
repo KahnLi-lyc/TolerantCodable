@@ -104,4 +104,58 @@ final class ConversionToolkitTests: XCTestCase {
         XCTAssertEqual(recorder.entries.map(\.reason), ["missing_key"])
         XCTAssertThrowsError(try partial.converted(to: MessageEntity.self))
     }
+
+    func testJSONObjectFragmentsRoundTripWithoutChangingScalarKinds() throws {
+        let text = #"{"text":"你好 👋"}"#
+        XCTAssertEqual(try String.decode(fromJSONObject: text.jsonObject(), options: .fragmentsAllowed), text)
+
+        let boolean = try true.jsonObject()
+        let number = try 1.jsonObject()
+        XCTAssertTrue(try Bool.decode(fromJSONObject: boolean, options: .fragmentsAllowed))
+        XCTAssertEqual(try Int.decode(fromJSONObject: number, options: .fragmentsAllowed), 1)
+        XCTAssertThrowsError(try Int.decode(fromJSONObject: boolean, options: .fragmentsAllowed))
+        XCTAssertThrowsError(try Bool.decode(fromJSONObject: number, options: .fragmentsAllowed))
+
+        let large: Int64 = 9_007_199_254_740_993
+        XCTAssertEqual(try Int64.decode(fromJSONObject: large.jsonObject(), options: .fragmentsAllowed), large)
+        XCTAssertEqual(try Double.decode(fromJSONObject: 1.25.jsonObject(), options: .fragmentsAllowed), 1.25)
+        let null = try String?.none.jsonObject()
+        XCTAssertTrue(null is NSNull)
+        XCTAssertNil(try String?.decode(fromJSONObject: null, options: .fragmentsAllowed))
+        XCTAssertThrowsError(try String.decode(fromJSONObject: null, options: .fragmentsAllowed)) { error in
+            guard case DecodingError.valueNotFound = error else { return XCTFail("\(error)") }
+        }
+    }
+
+    func testJSONObjectOptionsPreserveValidationAndRequireOptInForFragments() throws {
+        XCTAssertThrowsError(try String.decode(fromJSONObject: "hello"))
+        XCTAssertThrowsError(try String.decode(fromJSONObject: "hello", options: []))
+        XCTAssertThrowsError(try String.decode(fromAny: "hello"))
+        XCTAssertThrowsError(try String?.decode(fromJSONObject: NSNull()))
+        for invalid: Any in [Date(), Data([1]), Double.nan, Double.infinity, ["invalid": Double.nan]] {
+            XCTAssertThrowsError(try LYJSONValue.decode(fromJSONObject: invalid, options: .fragmentsAllowed)) { error in
+                XCTAssertEqual((error as? CocoaError)?.code, .propertyListWriteInvalid)
+            }
+        }
+        let array = [1, 2]
+        XCTAssertEqual(try [Int].decode(fromJSONObject: array), array)
+        XCTAssertEqual(try [Int].decode(fromJSONObject: array, options: []), array)
+        XCTAssertEqual(try [Int].decode(fromJSONObject: array, options: .fragmentsAllowed), array)
+    }
+
+    func testJSONObjectOptionsKeepPathCoderAndDiagnosticContext() throws {
+        let recorder = DiagnosticRecorder()
+        let source = ["items": [["id": 7]]]
+        let context = LYCodingContext(endpoint: "fixture", requestID: "test")
+        let message = try Message.decode(
+            fromJSONObject: source,
+            options: .fragmentsAllowed,
+            atPath: "items.0",
+            coder: recorder.coder(),
+            context: context
+        )
+        XCTAssertEqual(message, Message(id: 7, text: ""))
+        XCTAssertEqual(recorder.entries.first?.context, context)
+        XCTAssertEqual(recorder.entries.first?.codingPath, ["items", "Index 0", "text"])
+    }
 }
