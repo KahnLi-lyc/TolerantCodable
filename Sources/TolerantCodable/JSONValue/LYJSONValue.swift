@@ -153,6 +153,20 @@ public extension LYJSONValue {
         return current
     }
 
+    /// 按存储的对象键或数组下标取值。空路径返回自身，路径无法匹配时返回 nil。
+    subscript(path path: LYJSONPath) -> LYJSONValue? {
+        var current = self
+        for component in path.components {
+            let next: LYJSONValue? = switch component {
+            case let .key(key): current[key]
+            case let .index(index): current[index]
+            }
+            guard let next else { return nil }
+            current = next
+        }
+        return current
+    }
+
     /// 顶层值的种类。
     var kind: LYConversionError.Kind {
         switch self {
@@ -173,6 +187,16 @@ public extension LYJSONValue {
     func decode<T: Decodable>(
         _ type: T.Type = T.self,
         atPath path: String = "",
+        coder: LYJSONCoder = LYJSONCoder(),
+        context: LYCodingContext = .init()
+    ) throws -> T {
+        try coder.decode(type, from: JSONEncoder().encode(self), atPath: path, context: context)
+    }
+
+    /// 把类型化路径所指的值解码为模型，路径规则与 LYJSONCoder 一致。
+    func decode<T: Decodable>(
+        _ type: T.Type = T.self,
+        atPath path: LYJSONPath,
         coder: LYJSONCoder = LYJSONCoder(),
         context: LYCodingContext = .init()
     ) throws -> T {

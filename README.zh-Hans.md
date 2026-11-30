@@ -150,6 +150,20 @@ socket.on("message") { args, _ in
 
 `LYScalar.int/int64/double/float/decimal/bool/string(from: Any?)` 把 Foundation 值或 `LYJSONValue` 按与 `@LYDefault` 完全相同的白名单规则转换，例如 `"12"` → 12、`3.7` → 3、`"TRUE"` → true；`"0x10"`、`"nan"`、超出范围的值抛出 `LYConversionError.incompatibleScalar`。
 
+## 类型化 JSON 路径
+
+用 `LYJSONPath` 区分对象键与数组下标，并读取含点号的完整键。空路径指向根节点。
+
+```swift
+let path = LYJSONPath([.key("data"), .key("avatar.url"), .index(0)])
+let json = #"{"data":{"avatar.url":["alice.png"]}}"#
+let name = try String.decode(fromJSON: json, atPath: path)
+let tree = try LYJSONValue.decode(fromJSON: json)
+let value = tree[path: path]
+```
+
+解码器启用 `.snakeCase` 等键策略时，路径匹配转换后的键名。JSON 树下标按树中存储的键查询。常见路径仍可使用点分字符串。
+
 ## LYJSONValue
 
 结构不固定的字段用 `LYJSONValue` 承载，替代 `Any` / `[String: Any]`。它是 `Sendable`、`Hashable`、`Codable` 的枚举，可以安全地跨并发边界传递。
@@ -199,7 +213,7 @@ let gift = try event.payload.decode(Gift.self)    // 再按需解码为模型
 
 ## 暂不支持
 
-键映射（多个候选 key）、类继承、值转换器。路径段暂不支持转义，键本身包含 `.` 时无法按路径访问。
+键映射（多个候选 key）、类继承、值转换器。点分字符串路径不支持转义，含点号的键使用类型化路径访问。
 
 ## License
 

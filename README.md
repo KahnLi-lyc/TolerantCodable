@@ -121,6 +121,20 @@ Every helper throws on failure. None of them return `nil`. Errors carry type nam
 | `LYJSONSerialization.parse/parseObject/parseArray/data/string/data(fromAny:)` | Safe JSONSerialization wrapper: invalid objects throw instead of raising ObjC exceptions |
 | `LYScalar.int/int64/double/float/decimal/bool/string(from:)` | Lenient scalar conversion with exactly the same whitelist as `@LYDefault` |
 
+## Typed JSON paths
+
+Use `LYJSONPath` to distinguish object keys from array indices and to access literal keys containing dots. An empty path selects the root.
+
+```swift
+let path = LYJSONPath([.key("data"), .key("avatar.url"), .index(0)])
+let json = #"{"data":{"avatar.url":["alice.png"]}}"#
+let name = try String.decode(fromJSON: json, atPath: path)
+let tree = try LYJSONValue.decode(fromJSON: json)
+let value = tree[path: path]
+```
+
+With a decoding key strategy such as `.snakeCase`, pass the converted key to the coder. The tree subscript uses the keys stored in the tree. Dot-separated string paths remain available.
+
 ## LYJSONValue
 
 Use `LYJSONValue` for fields whose shape is not fixed, instead of `Any` / `[String: Any]`. It is a `Sendable`, `Hashable`, `Codable` enum, so it crosses concurrency boundaries safely.
@@ -167,7 +181,7 @@ These numbers come from macOS only. iOS 16 ships the older system JSONDecoder, s
 
 ## Not supported yet
 
-Multiple candidate keys, class inheritance and value transformers. Key path segments cannot be escaped yet, so keys that contain `.` are not reachable by path.
+Multiple candidate keys, class inheritance and value transformers. Use a typed path for literal keys that contain dots.
 
 ## License
 

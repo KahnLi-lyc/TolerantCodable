@@ -5,6 +5,7 @@
 ### Added
 
 - `LYISO8601Date.parse(_:)` 和 `LYISO8601Date.decodingStrategy` 支持带显式时区和可选小数秒的严格 ISO 8601 日期解析。
+- `LYJSONPath` 为按路径解码和 JSON 树查询提供明确的对象键与数组下标，支持含点号和空字符串的对象键。
 
 ## 0.2.0 (2026-11-04)
 

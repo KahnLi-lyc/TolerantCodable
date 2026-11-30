@@ -45,6 +45,9 @@ struct PathExample: View {
                     CodeBlock(text: Samples.text("envelope"))
                 }
             }
+            Section("包含点号的对象键") {
+                CodeBlock(text: typedPathExample())
+            }
         }
         .navigationTitle("按路径解码")
         .navigationBarTitleDisplayMode(.inline)
@@ -65,6 +68,17 @@ struct PathExample: View {
                 let result = try coder.decodeWithDiagnostics([Product].self, from: data, atPath: path)
                 return try (result.value.jsonString(prettyPrinted: true), result.diagnostics)
             }
+        }
+    }
+
+    private func typedPathExample() -> String {
+        let json = #"{"data":{"avatar.url":["alice.png"]}}"#
+        let path = LYJSONPath([.key("data"), .key("avatar.url"), .index(0)])
+        do {
+            let name = try String.decode(fromJSON: json, atPath: path)
+            return "\(json)\n[.key(\"data\"), .key(\"avatar.url\"), .index(0)]\n\(name)"
+        } catch {
+            return describe(error)
         }
     }
 }

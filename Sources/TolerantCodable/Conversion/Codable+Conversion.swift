@@ -23,6 +23,26 @@ public extension Decodable {
         try decode(fromJSON: Data(string.utf8), atPath: path, coder: coder, context: context)
     }
 
+    /// 使用明确的对象键和数组下标解码 JSON 数据。
+    static func decode(
+        fromJSON data: Data,
+        atPath path: LYJSONPath,
+        coder: LYJSONCoder = LYJSONCoder(),
+        context: LYCodingContext = .init()
+    ) throws -> Self {
+        try coder.decode(Self.self, from: data, atPath: path, context: context)
+    }
+
+    /// 使用明确的对象键和数组下标解码 UTF-8 JSON 文本。
+    static func decode(
+        fromJSON string: String,
+        atPath path: LYJSONPath,
+        coder: LYJSONCoder = LYJSONCoder(),
+        context: LYCodingContext = .init()
+    ) throws -> Self {
+        try decode(fromJSON: Data(string.utf8), atPath: path, coder: coder, context: context)
+    }
+
     /// 从 Foundation JSON 对象（`[String: Any]`、`[Any]` 等）解码；对象先经合法性校验再序列化，非法对象直接抛错。
     static func decode(
         fromJSONObject object: Any,

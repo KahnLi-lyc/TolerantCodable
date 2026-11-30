@@ -82,6 +82,17 @@ public struct LYJSONCoder: Sendable {
         try decodeWithDiagnostics(type, from: data, atPath: path, context: context).value
     }
 
+    /// 使用明确的对象键和数组下标，单次解析并解码路径指向的值。
+    /// 配置 keyDecodingStrategy 时，对象键使用转换后的名称。
+    public func decode<T: Decodable>(
+        _ type: T.Type,
+        from data: Data,
+        atPath path: LYJSONPath,
+        context: LYCodingContext = .init()
+    ) throws -> T {
+        try decodeWithDiagnostics(type, from: data, atPath: path, context: context).value
+    }
+
     /// 解码并同时返回本次的诊断（已截断到 diagnosticLimit）；`onDiagnostic` 照常回调。
     public func decodeWithDiagnostics<T: Decodable>(
         _ type: T.Type,
@@ -89,17 +100,22 @@ public struct LYJSONCoder: Sendable {
         atPath path: String = "",
         context: LYCodingContext = .init()
     ) throws -> (value: T, diagnostics: [LYDecodingDiagnostic]) {
-        guard !path.isEmpty else {
-            return try run(type, context: context) { decoder in try decoder.decode(type, from: data) }
-        }
-        let keys = path.split(separator: ".", omittingEmptySubsequences: false).map(String.init)
+        guard !path.isEmpty else { return try decodeAtPath(type, from: data, components: [], context: context) }
+        let keys = path.split(separator: ".", omittingEmptySubsequences: false)
         guard !keys.contains(where: \.isEmpty) else {
             throw DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "Invalid key path"))
         }
-        return try run(type, context: context) { decoder in
-            decoder.userInfo[.lyDecodingPath] = keys
-            return try decoder.decode(LYPathDecodable<T>.self, from: data).value
-        }
+        return try decodeAtPath(type, from: data, components: keys.map { .legacySegment(String($0)) }, context: context)
+    }
+
+    /// 按类型化路径解码，同时返回本次诊断。onDiagnostic 照常回调。
+    public func decodeWithDiagnostics<T: Decodable>(
+        _ type: T.Type,
+        from data: Data,
+        atPath path: LYJSONPath,
+        context: LYCodingContext = .init()
+    ) throws -> (value: T, diagnostics: [LYDecodingDiagnostic]) {
+        try decodeAtPath(type, from: data, components: path.components.map(LYDecodingPathComponent.init), context: context)
     }
 
     /// 契约测试用：解码成功但出现任何兼容处理（转换、兜底、丢弃）时抛出 `LYUnexpectedDiagnosticsError`。
@@ -110,9 +126,35 @@ public struct LYJSONCoder: Sendable {
         atPath path: String = "",
         context: LYCodingContext = .init()
     ) throws -> T {
-        let result = try decodeWithDiagnostics(type, from: data, atPath: path, context: context)
+        try requireNoDiagnostics(decodeWithDiagnostics(type, from: data, atPath: path, context: context))
+    }
+
+    /// 按类型化路径检查契约，出现兼容诊断时抛出 LYUnexpectedDiagnosticsError。
+    public func decodeExpectingNoDiagnostics<T: Decodable>(
+        _ type: T.Type,
+        from data: Data,
+        atPath path: LYJSONPath,
+        context: LYCodingContext = .init()
+    ) throws -> T {
+        try requireNoDiagnostics(decodeWithDiagnostics(type, from: data, atPath: path, context: context))
+    }
+
+    private func requireNoDiagnostics<T>(_ result: (value: T, diagnostics: [LYDecodingDiagnostic])) throws -> T {
         guard result.diagnostics.isEmpty else { throw LYUnexpectedDiagnosticsError(diagnostics: result.diagnostics) }
         return result.value
+    }
+
+    private func decodeAtPath<T: Decodable>(
+        _ type: T.Type,
+        from data: Data,
+        components: [LYDecodingPathComponent],
+        context: LYCodingContext
+    ) throws -> (value: T, diagnostics: [LYDecodingDiagnostic]) {
+        try run(type, context: context) { decoder in
+            guard !components.isEmpty else { return try decoder.decode(type, from: data) }
+            decoder.userInfo[.lyDecodingPath] = components
+            return try decoder.decode(LYPathDecodable<T>.self, from: data).value
+        }
     }
 
     private func run<T>(
