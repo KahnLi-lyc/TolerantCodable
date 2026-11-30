@@ -39,6 +39,9 @@ struct ConversionExample: View {
             Section("LYJSONSerialization 带类型解析") {
                 CodeBlock(text: typedParsing())
             }
+            Section("严格 ISO 8601 日期") {
+                CodeBlock(text: strictDates())
+            }
         }
         .navigationTitle("Socket 载荷与互转")
         .navigationBarTitleDisplayMode(.inline)
@@ -75,5 +78,17 @@ struct ConversionExample: View {
         parseObject({"a":1})  \(run { try LYJSONSerialization.parseObject(#"{"a":1}"#) })
         parseObject([1, 2])   \(run { try LYJSONSerialization.parseObject("[1, 2]") })
         """
+    }
+
+    private func strictDates() -> String {
+        let samples = ["2024-02-29T05:30:00.125+05:30", "2024-02-29T05:30:00"]
+        return samples.map { sample in
+            do {
+                let date = try LYISO8601Date.parse(sample)
+                return "\(sample)\n\(date.timeIntervalSince1970) 秒（Unix 时间戳）"
+            } catch {
+                return "\(sample)\n\(describe(error))"
+            }
+        }.joined(separator: "\n\n")
     }
 }

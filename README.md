@@ -87,6 +87,22 @@ let page = try coder.decode(Page.self, from: data, context: .init(endpoint: "/me
 - `decodeExpectingNoDiagnostics` throws `LYUnexpectedDiagnosticsError` whenever any tolerance kicks in. Run it against API fixtures in unit tests or CI: production stays tolerant, while tests catch backend drift immediately.
 - `LYCodingConfiguration.snakeCase` uses `.convertFromSnakeCase` / `.convertToSnakeCase`. Key paths then match the converted camelCase keys (`"userInfo"`, not `"user_info"`).
 
+## Strict ISO 8601 dates
+
+Use `LYISO8601Date.parse(_:)` to convert a timestamp string, or opt into the same format for `Date` fields with a Foundation decoding strategy:
+
+```swift
+let date = try LYISO8601Date.parse("2024-02-29T05:30:00.125+05:30")
+
+let coder = LYJSONCoder(configuration: .init(makeDecoder: {
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = LYISO8601Date.decodingStrategy
+    return decoder
+}))
+```
+
+The format requires `T` and an explicit time zone (`Z`, `±HH:mm`, or `±HHmm`). Fractional seconds are optional. The parser takes up to nine fractional digits before converting to `Date`. Invalid text throws `DecodingError.dataCorrupted`, with the field path when used as a decoding strategy. Required fields keep Foundation's missing, null, and type errors.
+
 ## Conversion helpers
 
 Every helper throws on failure. None of them return `nil`. Errors carry type names and JSON kinds only, never raw values.

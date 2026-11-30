@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `LYISO8601Date.parse(_:)` 和 `LYISO8601Date.decodingStrategy` 支持带显式时区和可选小数秒的严格 ISO 8601 日期解析。
+
 ## 0.2.0 (2026-11-04)
 
 ### Added

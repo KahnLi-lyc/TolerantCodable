@@ -95,6 +95,22 @@ func testMemberListContract() throws {
 
 `LYCodingConfiguration.snakeCase` 让 decoder 使用 `.convertFromSnakeCase`、encoder 使用 `.convertToSnakeCase`。按路径解码时，路径段匹配的是转换后的驼峰键（`"userInfo"` 而不是 `"user_info"`）。
 
+## 严格 ISO 8601 日期
+
+用 `LYISO8601Date.parse(_:)` 转换时间文本，或给解码器配置同样的日期格式。
+
+```swift
+let date = try LYISO8601Date.parse("2024-02-29T05:30:00.125+05:30")
+
+let coder = LYJSONCoder(configuration: .init(makeDecoder: {
+    let decoder = JSONDecoder()
+    decoder.dateDecodingStrategy = LYISO8601Date.decodingStrategy
+    return decoder
+}))
+```
+
+格式要求使用 `T` 分隔日期和时间，并提供 `Z`、`±HH:mm` 或 `±HHmm` 时区。小数秒可省略，转换为 `Date` 前最多取九位。非法文本抛出 `DecodingError.dataCorrupted`，作为解码策略时附带字段路径。必填字段缺失、为 null 或类型有误时，遵循 Foundation 的抛错语义。
+
 ## 转换工具
 
 所有方法失败时都抛出错误，不返回 nil；错误只包含类型名和 JSON 种类，不包含原始值。
