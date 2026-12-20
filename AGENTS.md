@@ -27,7 +27,7 @@
 ## 4. 测试与提交
 
 - 任何行为变更都要补 `Tests/TolerantCodableTests` 中的用例；修复缺陷先写能复现的失败用例。
-- 提交前运行：`swift test`、iOS Simulator 上的 `xcodebuild test -scheme TolerantCodable`、`swiftformat --lint .`。
+- 提交前运行：`swift test`、iOS Simulator 上的 `xcodebuild test -scheme TolerantCodable`、`scripts/swiftformat.sh --lint`（固定 0.64.8，校验官方 ZIP SHA-256 和二进制版本）。
 - 改动公开 API 时同步更新 `Examples/`；修改 `Examples/project.yml` 后用 `xcodegen generate` 重新生成工程并一起提交。
 - 性能相关改动在 `../CodableBenchmark` 重跑并在 PR 中附结果。
 - 提交信息使用 `feat:`、`fix:`、`test:`、`docs:`、`refactor:`、`chore:` 前缀。

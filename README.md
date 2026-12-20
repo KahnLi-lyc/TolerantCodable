@@ -193,6 +193,10 @@ These numbers come from macOS only. iOS 16 ships the older system JSONDecoder, s
 
 Multiple candidate keys, class inheritance and value transformers. Use a typed path for literal keys that contain dots.
 
+## Development
+
+Run `scripts/swiftformat.sh --lint` to check the package, tests and examples using SwiftFormat 0.64.8. The script downloads the official macOS release and verifies its SHA-256 and version before use. It caches the archive in `.build/swiftformat` by default, which can be overridden with `SWIFTFORMAT_CACHE_DIR`. CI uses the same entry point.
+
 ## License
 
 MIT

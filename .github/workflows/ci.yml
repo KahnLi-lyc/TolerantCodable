@@ -9,9 +9,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  SWIFTFORMAT_VERSION: 0.59.1
-
 jobs:
   macos:
     name: swift test (macOS)
@@ -85,12 +82,7 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - name: Install pinned SwiftFormat
-        run: |
-          mkdir -p "$HOME/tools" && cd "$HOME/tools"
-          curl -sSL -o swiftformat.zip \
-            "https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat.zip"
-          unzip -q -o swiftformat.zip && chmod +x swiftformat
-          echo "$HOME/tools" >> "$GITHUB_PATH"
       - name: SwiftFormat (lint)
-        run: swiftformat --version && swiftformat --lint .
+        run: scripts/swiftformat.sh --lint
+        env:
+          SWIFTFORMAT_CACHE_DIR: ${{ runner.temp }}/swiftformat

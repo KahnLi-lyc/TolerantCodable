@@ -27,6 +27,7 @@ public struct LYCodingConfiguration: Sendable {
 
 /// 可并发调用的 JSON 编解码入口；只对显式包装的字段启用兼容策略，其余字段保持 Codable 原有的严格语义。
 public struct LYJSONCoder: Sendable {
+
     // MARK: - Properties
 
     private let configuration: LYCodingConfiguration

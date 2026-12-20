@@ -2,6 +2,7 @@ import Foundation
 
 /// 同步 JSON 对象转换边界；不记录原文，不把裸 Any 跨并发边界传递。
 public enum LYJSONSerialization {
+
     // MARK: - Parsing
 
     /// 将 JSON 数据解析为 Foundation 对象；默认仅接受对象或数组根节点，错误原样抛出。

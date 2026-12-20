@@ -225,6 +225,10 @@ let gift = try event.payload.decode(Gift.self)    // 再按需解码为模型
 
 键映射（多个候选 key）、类继承、值转换器。点分字符串路径不支持转义，含点号的键使用类型化路径访问。
 
+## 开发
+
+运行 `scripts/swiftformat.sh --lint`，使用固定的 SwiftFormat 0.64.8 检查包源码、测试和示例。脚本下载官方 macOS release，校验 SHA-256 和二进制版本后使用。下载缓存默认为 `.build/swiftformat`，可通过 `SWIFTFORMAT_CACHE_DIR` 指定其他位置。CI 使用同一入口。
+
 ## License
 
 MIT

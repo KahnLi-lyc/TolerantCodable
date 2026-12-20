@@ -12,5 +12,5 @@
 --self remove
 --importgrouping testable-bottom
 --header strip
---disable redundantMemberwiseInit,redundantReturn,wrapMultilineStatementBraces,blankLinesAtStartOfScope,redundantSelf,wrap,wrapArguments,docComments,braces
+--disable redundantMemberwiseInit,redundantReturn,wrapMultilineStatementBraces,blankLinesAtStartOfScope,redundantSelf,wrap,wrapArguments,docComments,braces,repeatedGuard,nestedIf,extensionAttributes,redundantSwiftUIGroup
 --exclude .build
